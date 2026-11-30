@@ -99,7 +99,8 @@ unprivileged user with no access to the real accounts (see `SECURITY.md` and
 - Before a task in one of the domains below, check the skill list and load the matching skill.
   Matching means the task's *answer depends on environment-specific commands or APIs*, not just
   that it mentions the topic: "why is my topic silent" -> `ros1-debug`; "rename this variable" -> no skill.
-- Load at most two. Say the id in your final report (`skill: ros1-debug`), and if you skipped an
+- Load at most two domain skills; a process skill such as `orchestration` does not count
+  against them. Say the id in your final report (`skill: ros1-debug`), and if you skipped an
   obviously matching skill, say why. This is how the kit is measured: a skill nobody loads is dead weight.
 - Domain map: ROS 1 -> `ros1-debug` / `ros1-python`; ROS 2 -> `ros2-debug` / `ros2-python`;
   bags/recordings -> `rosbag-inspect`; URDF/FK/IK/dynamics -> `kinematics-math`;

@@ -108,3 +108,6 @@ unprivileged user with no access to the real accounts (see `SECURITY.md` and
   sim/hardware portability and control tests -> `sim-agnostic-control`; Webots -> `webots`;
   Unity -> `unity`; OpenCode itself -> `opencode`.
 - Do not load a skill to look diligent. If it did not change what you did, it did not belong there.
+- Process skills cut across domains: `orchestration` (the `/devloop` contract), `commit-messages`
+  and `code-review` (how a change is recorded and judged). Load them by what you are doing, not
+  by the subject of the code.

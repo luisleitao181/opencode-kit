@@ -102,7 +102,7 @@ config/
   plugins/            guardrails, permission audit, optional flair
   skills/             ros2-python, ros2-debug, ros1-python, ros1-debug, rosbag-inspect, kinematics-math,
                       isaac-sim, isaaclab-headless, webots, unity, sim-agnostic-control,
-                      commit-messages, code-review
+                      orchestration, commit-messages, code-review
 scripts/
   install.sh          Linux/WSL installer (symlinks)
   install.ps1         Windows installer (junctions/hardlinks, or -Copy)

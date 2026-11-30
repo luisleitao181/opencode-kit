@@ -97,10 +97,12 @@ config/
   opencode.jsonc      models, permissions, policies, MCP servers
   AGENTS.md           global rules loaded in every session
   instructions/       per-machine fact templates (example/local)
-  agents/             ten agent definitions
+  agents/             agent definitions
   commands/           /review /debug /devloop /security-review /add-platform
   plugins/            guardrails, permission audit, optional flair
-  skills/             ros2-python, isaac-sim, webots, unity
+  skills/             ros2-python, ros2-debug, ros1-python, ros1-debug, rosbag-inspect, kinematics-math,
+                      isaac-sim, isaaclab-headless, webots, unity, sim-agnostic-control,
+                      commit-messages, code-review
 scripts/
   install.sh          Linux/WSL installer (symlinks)
   install.ps1         Windows installer (junctions/hardlinks, or -Copy)
@@ -114,6 +116,8 @@ scripts/
   audit-deps.sh       dependency audit that fails only on new vulnerabilities
   sandbox-user.sh     optional Linux/WSL isolation setup
   oc.sh               optional launcher for the sandbox
+  skills.py           validate skills; regenerate docs/SKILLS.md
+docs/SKILLS.md        generated skill table (from the SKILL.md frontmatter)
 docs/MAINTAINING.md   configuration and plugin notes for humans
 docs/ISOLATION.md     optional sandbox setup and troubleshooting
 SECURITY.md           threat model and limits
@@ -149,9 +153,52 @@ another provider.
 | `playwright` | web-tester | Browser automation | yes |
 | `memory` | orchestrator | Project memory | yes |
 | `figma` | app-developer | Design context and canvas writes | no (OAuth) |
+| `atlassian` | docs-finder (via `/docs`) | Read-only Confluence/Jira search with citations | no (remote) |
 
 MCP tools are denied globally and enabled per agent in its frontmatter, so they cost no context
 where unused.
+
+**Skills from superpowers:** the kit pins the `superpowers` plugin by commit SHA
+(`obra/superpowers#2ce8aa15d05bd57213e6f746f953aafb7ded7a8b`, v7.0.1). It registers its
+skills and runs unsandboxed (see [SECURITY.md](SECURITY.md)); its bootstrap hook is currently
+inert on this OpenCode build (see [docs/MAINTAINING.md](docs/MAINTAINING.md)); four
+skills that conflict with the kit's routing are removed
+(`subagent-driven-development`, `dispatching-parallel-agents`, `test-driven-development`,
+`requesting-code-review`). Set `SUPERPOWERS_DISABLE_TELEMETRY=1` to disable its telemetry.
+Formatting: `formatter` is an object with a custom `ruff-format` entry, so Python is formatted by
+`ruff format` in any project (`python3 -m pip install --user ruff` on Linux, `pip install ruff` on
+Windows; without the binary the entry is inert). Other languages use the built-in formatters when
+their binary and config are present. Ruff reformats whole files, so a project that was never
+ruff-formatted will show a wider diff on the first edit.
+
+### Atlassian (read-only search)
+
+**Off by default.** `config/opencode.jsonc` ships the `atlassian` server with `disabled: true` and
+denies `atlassian_*` globally, so nothing connects until you enable it. Remove `"disabled": true`
+from the `atlassian` entry in `config/opencode.jsonc`, then run `/mcps` → `atlassian` → sign in.
+Leave the global `atlassian_*` deny in place: `docs-finder` re-allows its own tools, and removing the
+global deny would expose write tools to every other agent. Do not run `opencode mcp auth` in a
+shell: the sign-in link can be hidden in the output.
+
+**Usage.** `/docs <question>` starts the `docs-finder` agent in a child session. It queries
+Confluence (CQL) and Jira (JQL) independently and returns a cited report in two sections —
+`## Confluence` and `## Jira` — each with the queries run, the URLs, the section headings and
+verbatim excerpts. No analysis, comparison or recommendation.
+
+**Read-only by construction.** Five read tools are allowed (`searchConfluence`,
+`searchJiraIssuesUsingJql`, `getConfluenceContent`, `getJiraIssue`, `listJiraIssueComments`);
+everything else on the server is denied, as are subagents, shell, edit, webfetch and websearch. No
+writes, attachments, exports or public links.
+
+**Cost.** Zero Rovo credits on the tools it uses; the only metered tool is the semantic `search`
+(up to 10 credits per call), which is not enabled. The real cost is model tokens.
+
+**What it leaves behind.** Every tool call the server receives is recorded in the org audit log as
+`Atlassian MCP User Actions`, with tool name, action and user; this is not configurable. Page
+content is not logged, and colleagues see nothing (no presence, no activity feed). Locally, session
+transcripts sit unencrypted in `~/.local/share/opencode/opencode.db`, so the page excerpts the agent
+read persist on disk. Revoke access at `id.atlassian.com/manage-profile/apps`. The kit stores no
+credentials; each user authenticates their own account and is attributed separately in the audit log.
 
 ## Security
 

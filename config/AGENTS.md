@@ -55,7 +55,9 @@ unprivileged user with no access to the real accounts (see `SECURITY.md` and
 
 ## OpenCode config
 - Use native V2 fields only and keep each agent file in one format. Never mix legacy
-  `temperature`/`permission:` with V2 `request:`/`permissions:`; the legacy field silently wins.
+  `temperature`/`permission:` with V2 `request:`/`permissions:`; in V2 legacy fields are invalid,
+  and a legacy scalar beside `permissions:` drops the whole permission list.
+- `request.body.*` is inert today (see docs/MAINTAINING.md).
 - `permissions` are ordered (last match wins); `policies` are hard denials. Add exceptions after
   the broad rule.
 - `experimental.subagent_depth` belongs inside `experimental`; only `subagent`/`all` agents can
@@ -75,6 +77,9 @@ unprivileged user with no access to the real accounts (see `SECURITY.md` and
   defines one — otherwise the number becomes a box to tick instead of a signal.
 - Ambiguous or large task: first propose a short plan and ask for confirmation.
 - Small, focused changes; don't refactor what wasn't asked.
+- Rules that only apply to one subtree belong in a nested `AGENTS.md` next to that code
+  (`tests/AGENTS.md`, `docs/AGENTS.md`): OpenCode loads it when the area is read, and keeps this
+  file for rules that hold everywhere.
 - After changing code, run the relevant tests/linters before saying it's done.
 - Never write secrets (API keys, tokens) into versioned files.
 - Before destructive commands (rm, git reset --hard, force push) ask.
@@ -89,5 +94,16 @@ unprivileged user with no access to the real accounts (see `SECURITY.md` and
 - In ROS 2: small nodes, declared parameters, no hardcoded magic values; SI units.
 - In simulation (Isaac Sim/Lab, Webots, Unity): separate control logic from the simulator layer
   so it can run on real hardware or another simulator.
-- There are platform skills (`ros2-python`, `isaac-sim`, `webots`, `unity`): load the relevant one
-  with the `skill` tool when the task touches it.
+
+## Skills (how to actually use them)
+- Before a task in one of the domains below, check the skill list and load the matching skill.
+  Matching means the task's *answer depends on environment-specific commands or APIs*, not just
+  that it mentions the topic: "why is my topic silent" -> `ros1-debug`; "rename this variable" -> no skill.
+- Load at most two. Say the id in your final report (`skill: ros1-debug`), and if you skipped an
+  obviously matching skill, say why. This is how the kit is measured: a skill nobody loads is dead weight.
+- Domain map: ROS 1 -> `ros1-debug` / `ros1-python`; ROS 2 -> `ros2-debug` / `ros2-python`;
+  bags/recordings -> `rosbag-inspect`; URDF/FK/IK/dynamics -> `kinematics-math`;
+  Isaac Lab runs -> `isaaclab-headless`; Isaac Sim authoring -> `isaac-sim`;
+  sim/hardware portability and control tests -> `sim-agnostic-control`; Webots -> `webots`;
+  Unity -> `unity`; OpenCode itself -> `opencode`.
+- Do not load a skill to look diligent. If it did not change what you did, it did not belong there.

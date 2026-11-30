@@ -2,9 +2,7 @@
 description: Reviews code (bugs, security, readability) without changing anything. Use before commit/PR.
 mode: subagent
 model: opencode-go/minimax-m3
-request:
-  body:
-    temperature: 0.1
+steps: 20
 permissions:
   - action: edit
     resource: "*"

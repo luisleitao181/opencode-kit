@@ -1,10 +1,7 @@
 ---
-description: Tests real web apps and pages via Playwright MCP. Opens a browser, navigates, clicks, fills forms and screenshots.
+description: Tests real web apps and pages via Playwright MCP. Opens a browser, navigates, clicks, fills forms and screenshots. Use it to verify a running page rather than reading its source.
 mode: subagent
 model: opencode-go/minimax-m3
-request:
-  body:
-    temperature: 0.1
 steps: 20
 permissions:
   - action: edit

@@ -1,10 +1,7 @@
 ---
-description: Tests code, algorithms and implementations for robotics. Runs automated tests (pytest/colcon), verifies math/physics correctness and reports coverage/failures.
+description: Tests code, algorithms and implementations for robotics. Runs automated tests (pytest/colcon), verifies math/physics correctness and reports coverage/failures. Use it to run the official test list and report facts, not to judge design.
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash
-request:
-  body:
-    temperature: 0.2
 # Writing a suite, fixing it, running it and launching a live run takes more than 15 steps.
 steps: 25
 permissions:

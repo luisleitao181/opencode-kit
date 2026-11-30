@@ -1,10 +1,7 @@
 ---
-description: Specialist in mathematics, physics and algorithms for robotics. Solves dynamics, kinematics, control and algorithm problems.
+description: Specialist in mathematics, physics and algorithms for robotics. Solves dynamics, kinematics, control and algorithm problems. Use it for a judgement about robot behaviour or algorithm choice, even when no code is written.
 mode: subagent
 model: opencode-go/glm-5.2
-request:
-  body:
-    temperature: 0.2
 steps: 20
 permissions:
   # Read-only specialist: it answers, it does not edit.

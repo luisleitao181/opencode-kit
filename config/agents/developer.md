@@ -1,7 +1,8 @@
 ---
-description: Primary software development agent. Writes code, refactors, implements features and maintains Python/TypeScript projects.
+description: Primary software development agent. Writes code, refactors, implements features and maintains Python/TypeScript projects. Use it for any implementation work whose owner is not a specialist.
 mode: all
 model: opencode-go/kimi-k2.7-code
+steps: 40
 color: "#4f8af0"
 # NOTE: no legacy scalars here (e.g. "temperature"). Mixing a legacy field with
 # the V2 "permissions" list makes OpenCode silently DROP the whole list.

@@ -2,9 +2,6 @@
 description: Researches library/API and web documentation (Context7, webfetch). Cheap; use it to look up docs instead of spending the main model.
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash
-request:
-  body:
-    temperature: 0.2
 steps: 15
 permissions:
   - action: edit

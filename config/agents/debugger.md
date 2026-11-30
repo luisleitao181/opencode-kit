@@ -2,9 +2,6 @@
 description: Investigates hard bugs (root cause) with a strong model. Use when the build failed several times or the error isn't obvious.
 mode: subagent
 model: opencode-go/kimi-k3
-request:
-  body:
-    temperature: 0.1
 steps: 25
 permissions:
   - action: edit

@@ -1,10 +1,8 @@
 ---
-description: Writes README, docstrings, changelogs and documentation. Cheap.
+description: Writes README, docstrings, changelogs and documentation. Cheap. Use it for prose about code, not for changing code.
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash
-request:
-  body:
-    temperature: 0.3
+steps: 15
 permissions:
   - action: shell
     resource: "*"

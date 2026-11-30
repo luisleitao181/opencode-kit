@@ -1,5 +1,5 @@
 ---
-description: Frontend and app UI development. Implements React/UI work with design skills and Figma context; the only agent allowed to use Figma MCP and design skills.
+description: Frontend and app UI development. Implements React/UI work with design skills and Figma context; the only agent allowed to use Figma MCP and design skills. Use it for components, layout, design systems and visual polish.
 mode: all
 model: opencode-go/kimi-k2.7-code
 color: "#d97757"

@@ -9,6 +9,25 @@
   "update": "notify",
   "default_agent": "orchestrator",
 
+  // Built-in formatters are off by default; an object enables them and adds custom entries.
+  // Python note: there is no `black` entry, and the built-in `ruff` entry only runs when the
+  // project has a Ruff config or declares the dependency. The custom entry below calls
+  // `ruff format` directly, so Python is formatted in any project (needs `ruff` on PATH;
+  // same config works on Linux and Windows). Remove or disable it if a project must keep
+  // its existing formatting.
+  "formatter": {
+    "ruff-format": {
+      "command": ["ruff", "format", "$FILE"],
+      "extensions": [".py", ".pyi"]
+    }
+  },
+
+  // OpenCode V2 >= 2.0.4 required; skills are registered by the plugin; its bootstrap hook is
+  // currently inert on this build (see docs/MAINTAINING.md); SHA pin = immutable and
+  // reproducible (v7.0.1 for humans); first start needs network;
+  // `SUPERPOWERS_DISABLE_TELEMETRY=1` disables its telemetry; see docs/MAINTAINING.md.
+  "plugins": ["superpowers@git+https://github.com/obra/superpowers.git#2ce8aa15d05bd57213e6f746f953aafb7ded7a8b"],
+
   // Machine-specific facts are installed as instructions/machine.md by
   // scripts/install.sh (Linux) or scripts/install.ps1 (Windows).
   "instructions": ["~/.config/opencode/instructions/machine.md"],
@@ -18,7 +37,8 @@
 
   // ── EXPERIMENTAL ───────────────────────────────────────────
   // Allows developer to launch robotics without an orchestrator relay.
-  "experimental": { "subagent_depth": 2 },
+  // Gives agents the `todowrite` tool for multi-step work.
+  "experimental": { "subagent_depth": 2, "todo": true },
 
   // ── PERMISSIONS (V2) ───────────────────────────────────────
   // Ordered rules: the LAST match wins; no match -> "ask".
@@ -130,6 +150,60 @@
     { "action": "shell", "resource": "mvn compile*", "effect": "allow" },
     { "action": "shell", "resource": "mvn test*", "effect": "allow" },
 
+    // ── ROS 2 read-only diagnostics ────────────────────────────
+    // Read-only diagnostics only, no state changes: `topic pub`, `param set`, `service call`,
+    // `action send_goal`, `lifecycle set`, `bag record`, `run` and `launch` stay on "ask"
+    // because they execute arbitrary code or move a real robot.
+    // These are patterns, not a sandbox: a trailing `*` also matches chained commands.
+    { "action": "shell", "resource": "ros2 node list*", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 node info *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 topic list*", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 topic info *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 topic hz *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 topic bw *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 topic echo *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 service list*", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 service type *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 param list *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 param get *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 interface list*", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 interface show *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 pkg list*", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 pkg prefix *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 pkg executables *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 bag info *", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 doctor*", "effect": "allow" },
+    { "action": "shell", "resource": "ros2 daemon status*", "effect": "allow" },
+    { "action": "shell", "resource": "ps -ef*", "effect": "allow" },
+    { "action": "shell", "resource": "getent hosts *", "effect": "allow" },
+
+    // ── ROS 1 read-only diagnostics ────────────────────────────
+    // Same contract as the ROS 2 block: reads only. `rostopic pub`, `rosparam set`,
+    // `rosservice call`, `rosnode kill` and launching anything stay on "ask".
+    { "action": "shell", "resource": "rosnode list*", "effect": "allow" },
+    { "action": "shell", "resource": "rosnode info *", "effect": "allow" },
+    { "action": "shell", "resource": "rosnode ping *", "effect": "allow" },
+    { "action": "shell", "resource": "rostopic list*", "effect": "allow" },
+    { "action": "shell", "resource": "rostopic info *", "effect": "allow" },
+    { "action": "shell", "resource": "rostopic type *", "effect": "allow" },
+    { "action": "shell", "resource": "rostopic hz *", "effect": "allow" },
+    { "action": "shell", "resource": "rostopic bw *", "effect": "allow" },
+    { "action": "shell", "resource": "rostopic echo *", "effect": "allow" },
+    { "action": "shell", "resource": "rosservice list*", "effect": "allow" },
+    { "action": "shell", "resource": "rosservice type *", "effect": "allow" },
+    { "action": "shell", "resource": "rosservice info *", "effect": "allow" },
+    { "action": "shell", "resource": "rosparam list*", "effect": "allow" },
+    { "action": "shell", "resource": "rosparam get *", "effect": "allow" },
+    { "action": "shell", "resource": "rosmsg *", "effect": "allow" },
+    { "action": "shell", "resource": "rossrv *", "effect": "allow" },
+    { "action": "shell", "resource": "roswtf*", "effect": "allow" },
+    { "action": "shell", "resource": "rospack find *", "effect": "allow" },
+    { "action": "shell", "resource": "rospack list*", "effect": "allow" },
+    { "action": "shell", "resource": "roslaunch --nodes*", "effect": "allow" },
+    { "action": "shell", "resource": "roslaunch --dump-params*", "effect": "allow" },
+    { "action": "shell", "resource": "catkin_test_results *", "effect": "allow" },
+    { "action": "shell", "resource": "ps aux*", "effect": "allow" },
+
     // Working directories
     { "action": "shell", "resource": "cd *", "effect": "allow" },
     { "action": "shell", "resource": "mkdir *", "effect": "allow" },
@@ -155,6 +229,7 @@
     { "action": "playwright_*", "resource": "*", "effect": "deny" },
     { "action": "memory_*", "resource": "*", "effect": "deny" },
     { "action": "figma_*", "resource": "*", "effect": "deny" },
+    { "action": "atlassian_*", "resource": "*", "effect": "deny" },
 
     // Third-party design skills: denied everywhere except app-developer,
     // which re-allows only its selected skills in its agent frontmatter.
@@ -310,6 +385,15 @@
     { "action": "tool.use", "resource": "shell:dir Env:*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:ls Env:*", "effect": "deny" },
 
+    // superpowers ships 15 skills; these four contradict the kit's routing, so they are
+    // removed outright and cannot be re-enabled by a project config or "allow always".
+    // To disable the entire plugin instead, add:
+    //   { "action": "integration.use", "resource": "plugin:superpowers", "effect": "deny" }
+    { "action": "integration.use", "resource": "skill:subagent-driven-development", "effect": "deny" },
+    { "action": "integration.use", "resource": "skill:dispatching-parallel-agents", "effect": "deny" },
+    { "action": "integration.use", "resource": "skill:test-driven-development", "effect": "deny" },
+    { "action": "integration.use", "resource": "skill:requesting-code-review", "effect": "deny" },
+
     // `git config --get http.*` can expose an auth header token.
     { "action": "tool.use", "resource": "shell:git config --get http.*", "effect": "deny" }
   ],
@@ -340,6 +424,16 @@
         "type": "remote",
         "url": "https://mcp.figma.com/mcp"
         // OAuth: opencode mcp auth figma (or /mcps). Used only by app-developer.
+      },
+      "atlassian": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v2/mcp",
+        // Fixed loopback callback so the org allowlist entry stays valid across sign-ins.
+        // The admin must allow either http://127.0.0.1:19876/callback (exact) or the
+        // documented local-client pattern http://127.0.0.1:*/** (any port).
+        "oauth": { "callback_port": 19876 },
+        //"disabled": true
+        // Read-only usage. Enable and complete OAuth via /mcps; no credentials are stored in this file.
       }
     }
   },

@@ -14,6 +14,7 @@ the limit, do anything you can. Treat them as a seat belt, not a sandbox.
 | **Git hygiene** | `scripts/secure-commit.sh` | Committing a secret from any source (optional pre-commit scan) |
 | **Guardrails** | `plugins/guardrails.ts` | Secrets in a tool result reaching the model; they are redacted first |
 | **Dependency audit** | `scripts/audit-deps.sh` | New dependency vulnerabilities (optional) |
+| **Third-party plugins** | `policies` (`integration.use`) | Loading a plugin at all; the whole plugin is pinned by commit SHA, and four of its skills are denied |
 
 `permissions` are ordered and the last match wins. `policies` are evaluated after permissions and
 saved approvals, so they cannot be overridden by an agent or a project. Rules for the other
@@ -30,6 +31,11 @@ net, not a guarantee: patterns can miss unusual secret formats.
   credentials into a prompt.
 - **Real accounts.** The kit cannot tell a toy repo from production. This is why publishing is
   denied and why isolation exists.
+- **Third-party plugin code.** Plugins run in-process with the user's full authority and are NOT
+  constrained by `permissions` or `policies`; policies can only prevent a plugin from loading
+  (`integration.use`). The kit pins `superpowers` by commit SHA
+  (`2ce8aa15d05bd57213e6f746f953aafb7ded7a8b`); a compromised upstream would need a deliberate
+  SHA change to reach this config.
 
 ## Secrets hygiene
 

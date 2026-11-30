@@ -5,13 +5,16 @@ agent: orchestrator
 
 Deliver: $ARGUMENTS
 
-**Decide two settings up front (state them in your first message):**
+**Decide three settings up front (state them in your first message):**
 - `VIS`: `off` (default) | `live` (a separate background window so the USER can glance at the run) | `record`
   (headless + PNG/MP4 saved under `artifacts/`). Ask the user only when the task is plausibly visual (control
   loops, simulations, perception, UI); otherwise assume `off`. `live` is a courtesy, never a gate.
 - `SCRATCH`: if there is no project context (a throwaway experiment), the working dir is
   `/tmp/opencode/<name>/` on Linux or `%TEMP%\opencode\<name>\` on native Windows, and you
   DELETE it at the end. Inside a real project nothing moves: tests stay in the repo.
+- `SKILLS`: the skills this task needs, from the domain map in AGENTS.md (`none` is a valid answer).
+  Name them in the brief of every agent you launch, and have each one say in its final report whether
+  it loaded them. If nothing matches, say so instead of inventing a match.
 
 **Phase 0 - plan the tests (you own this list).**
 Write a numbered, verifiable test list from: the existing suite, the modules the task touches, and the project
